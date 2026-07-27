@@ -163,7 +163,7 @@ Alternatif query: `?apiKey=YOUR_API_KEY_HERE`.
 
 | Kode | Keterangan |
 | --- | --- |
-| `qris` | QRIS Admin (default, maks Rp 500.000) |
+| `qris` | QRIS Admin (default, maks Rp 5.000.000) |
 | `qris_bayar_gg` | QRIS BAYAR GG (dinamis per-merchant, mID sendiri, webhook otomatis) |
 | `qris_user` | BRI Merchant QRIS (dana langsung ke rekening BRI) |
 | `qris_livin` | Livin' Merchant QRIS (settlement Bank Mandiri) |
