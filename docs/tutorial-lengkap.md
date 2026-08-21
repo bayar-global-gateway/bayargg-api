@@ -248,8 +248,24 @@ Payment method umum:
 | `qris_livin` | Livin Merchant QRIS (Bank Mandiri) |
 | `gopay_qris` | GoPay Merchant QRIS |
 | `ovo` | OVO Direct Payment |
+| `global_card` | Credit / Debit Card (PayPal) — wajib KYC, fee USD 2, maks Rp 5.000.000, hold H+5 |
 
 Jika metode belum aktif, API akan mengembalikan error. Gunakan `get-payment-methods` dan `get-account-status` untuk memeriksa syaratnya.
+
+### Credit / Debit Card (PayPal)
+
+Metode `global_card` memakai checkout hosted PayPal. Syarat: akun terverifikasi (`is_verified = 1`), tidak perlu Premium. Fee tetap USD 2 dikunci pada kurs invoice. Limit: Rp 5.000.000/invoice, 10 invoice/hari, volume harian Rp 20.000.000. Dana masuk saldo setelah H+5; refund/sengketa dikeluarkan dari saldo withdrawable.
+
+```json
+{
+  "amount": 150000,
+  "description": "Invoice kartu internasional",
+  "payment_method": "global_card",
+  "payment_url": "https://www.bayar.gg/pay"
+}
+```
+
+Jangan mengirim nomor kartu, CVV, atau data kartu ke API. Field `use_qris_converter` tidak berlaku. Redirect pembeli ke `payment_url`.
 
 ## 8. Redirect User ke Payment URL
 

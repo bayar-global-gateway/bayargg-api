@@ -36,6 +36,7 @@ Payment method yang umum:
 - `qris_livin`
 - `gopay_qris`
 - `ovo`
+- `global_card` — Credit / Debit Card (PayPal): wajib akun terverifikasi (KYC), fee tetap USD 2, maks. Rp 5.000.000/invoice, dana masuk saldo setelah H+5. Jangan kirim data kartu. `use_qris_converter` tidak berlaku.
 
 ### GET `/api/check-payment.php`
 
@@ -73,6 +74,8 @@ Query:
 ### GET `/api/get-payment-methods.php`
 
 Menampilkan payment method yang bisa dipakai akun.
+
+Untuk `global_card` (Credit / Debit Card / PayPal) response mencakup `verification_required`, `settlement_hold_days`, `max_amount`, `fixed_fee_usd`, dan `currency`.
 
 ### GET `/api/get-account-status.php`
 

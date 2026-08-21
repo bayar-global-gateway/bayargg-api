@@ -42,8 +42,10 @@ Field yang paling penting:
 | `amount` | Nominal dasar |
 | `final_amount` | Nominal final yang dibayar |
 | `payment_method` | Metode yang diminta saat create payment |
-| `paid_via` | Metode real yang mengonfirmasi pembayaran |
+| `paid_via` | Metode real yang mengonfirmasi pembayaran (`qris`, `global_card`, dll.) |
 | `paid_at` | Waktu pembayaran sukses |
+
+Untuk Credit / Debit Card (PayPal), `payment_method` dan `paid_via` bernilai `global_card`. Tetap verifikasi ulang ke `check-payment` sebelum fulfilment.
 
 ## Keamanan: selalu verifikasi ulang sebelum fulfilment
 

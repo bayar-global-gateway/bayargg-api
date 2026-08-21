@@ -41,7 +41,7 @@ Dengan kit ini Anda bisa langsung: membuat payment link (QRIS & metode lain), ce
 
 ## Fitur
 
-- Buat payment link QRIS / metode pembayaran aktif (`create-payment`).
+- Buat payment link QRIS, e-wallet, atau **Credit / Debit Card (PayPal)** (`create-payment`).
 - Cek status invoice & riwayat pembayaran (`check-payment`, `list-payments`).
 - Daftar metode pembayaran, status akun, dan statistik (`get-payment-methods`, `get-account-status`, `get-statistics`).
 - QRIS Converter: ubah QRIS statis menjadi QRIS dinamis bernominal (`qris-convert`, `qris-info`).
@@ -49,7 +49,7 @@ Dengan kit ini Anda bisa langsung: membuat payment link (QRIS & metode lain), ce
 - WhatsApp Store API: daftar & selesaikan order (`wa-store-orders`, `wa-store-complete`).
 - **Merchant API**: hubungkan & baca akun OVO / BRI / GoPay / Livin' (`accounts-connect`) — paket Premium.
 - Webhook callback otomatis saat pembayaran sukses.
-- **Plugin WooCommerce** (repo terpisah): **[bayargg-woocommerce](https://github.com/bayar-global-gateway/bayargg-woocommerce)** — terima QRIS/e-wallet di toko WordPress, lengkap dengan panduan instalasi.
+- **Plugin WooCommerce** (repo terpisah): **[bayargg-woocommerce](https://github.com/bayar-global-gateway/bayargg-woocommerce)** — terima QRIS, e-wallet, dan Credit / Debit Card (PayPal) di toko WordPress.
 
 ---
 
@@ -135,6 +135,7 @@ node example.mjs
 ```bash
 # PHP
 php examples/cli/bayar-gg-cli.php create-payment --amount=10000 --description="Order A" --payment-method=qris --payment-url=https://www.bayar.gg/pay
+# Kartu: --payment-method=global_card (wajib KYC; jangan kirim data kartu)
 
 # Python
 python3 examples/cli/bayar_gg_cli.py create --amount=10000 --description="Order A" --payment-method=qris --payment-url=https://www.bayar.gg/pay
@@ -169,8 +170,11 @@ Alternatif query: `?apiKey=YOUR_API_KEY_HERE`.
 | `qris_livin` | Livin' Merchant QRIS (settlement Bank Mandiri) |
 | `gopay_qris` | GoPay Merchant QRIS |
 | `ovo` | OVO Direct Payment |
+| `global_card` | Credit / Debit Card (PayPal) — wajib KYC, fee USD 2, maks Rp 5.000.000, dana masuk saldo setelah H+5 |
 
 > Ketersediaan metode bergantung pada fitur/langganan/koneksi merchant akun Anda. Cek `get-payment-methods.php` & `get-account-status.php`.
+>
+> **Credit / Debit Card (PayPal):** akun harus terverifikasi (`is_verified = 1`). Tidak perlu Premium. Field `use_qris_converter` tidak berlaku. Response `get-payment-methods` menyertakan `verification_required`, `settlement_hold_days`, `max_amount`, `fixed_fee_usd`, `currency`. **Jangan** mengirim nomor kartu, CVV, atau data kartu ke API — pembeli mengisi kartu di checkout hosted PayPal.
 
 ---
 
@@ -358,6 +362,7 @@ Selalu cek field `success` sebelum membaca `data`.
 - Lakukan panggilan API hanya dari **server**, bukan dari browser.
 - Verifikasi webhook di sisi server sebelum menandai order lunas.
 - Gunakan HTTPS untuk `callback_url` dan `redirect_url`.
+- Untuk `global_card`, jangan pernah menerima atau meneruskan PAN/CVV ke API BAYAR GG. Arahkan pembeli ke `payment_url`.
 
 ---
 

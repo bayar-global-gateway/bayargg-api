@@ -239,6 +239,7 @@ Merchant API (paket Premium "Semua Fitur"):
 Examples:
   php examples/cli/bayar-gg-cli.php methods
   php examples/cli/bayar-gg-cli.php create-payment --amount=10000 --description="Order #1001" --payment-method=qris --payment-url=https://www.bayar.gg/pay
+  php examples/cli/bayar-gg-cli.php create-payment --amount=150000 --description="Invoice kartu" --payment-method=global_card --payment-url=https://www.bayar.gg/pay
   php examples/cli/bayar-gg-cli.php check-payment --invoice=PAY-USERNAME-000001
 
 TXT;

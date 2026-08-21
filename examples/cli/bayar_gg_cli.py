@@ -52,7 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     create.add_argument("--customer-name", default="")
     create.add_argument("--customer-email", default="")
     create.add_argument("--customer-phone", default="")
-    create.add_argument("--payment-method", default="qris")
+    create.add_argument("--payment-method", default="qris", help="qris, qris_bayar_gg, qris_user, qris_livin, gopay_qris, ovo, global_card")
     create.add_argument("--payment-url", default="https://www.bayar.gg/pay")
     create.add_argument("--callback-url", default="")
     create.add_argument("--redirect-url", default="")
