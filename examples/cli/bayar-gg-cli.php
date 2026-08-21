@@ -131,6 +131,14 @@ function runCommand(BayarGgClient $client, string $command, array $args): ?array
             requireArg($args, 'provider');
             return $client->merchantSetQris($args['provider'], (string)($args['qris-string'] ?? $args['qrisString'] ?? ''));
 
+        case 'merchant-set-high-risk':
+            requireArg($args, 'provider');
+            $enabled = $args['enabled'] ?? $args['high-risk'] ?? $args['highRisk'] ?? null;
+            if ($enabled === null || $enabled === '') {
+                throw new InvalidArgumentException('Missing required option --enabled=true|false');
+            }
+            return $client->merchantSetHighRisk($args['provider'], $enabled);
+
         case 'merchant-disconnect':
             requireArg($args, 'provider');
             return $client->merchantDisconnect($args['provider']);
@@ -229,6 +237,7 @@ Merchant API (paket Premium "Semua Fitur"):
   merchant-balance --provider=...       Saldo merchant (ovo/gopay/livin)
   merchant-history --provider=... --limit=20   Riwayat transaksi
   merchant-set-qris --provider=bri|livin --qris-string=...   Set/hapus QRIS statis
+  merchant-set-high-risk --provider=gopay|livin --enabled=true|false
   merchant-disconnect --provider=...    Putuskan akun
   merchant-connect --provider=... --action=...  Connect step (lihat API Docs)
       contoh BRI:   merchant-connect --provider=bri --action=connect --host=... --username=... --password=... --mid=... --tid=...

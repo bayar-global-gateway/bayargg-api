@@ -245,12 +245,27 @@ Payment method umum:
 | `qris` | QRIS Admin |
 | `qris_bayar_gg` | QRIS BAYAR GG per merchant, butuh aktivasi |
 | `qris_user` | BRI Merchant QRIS user |
-| `qris_livin` | Livin Merchant QRIS (Bank Mandiri) |
-| `gopay_qris` | GoPay Merchant QRIS |
+| `qris_livin` | Livin Merchant QRIS (dana ke Mandiri). Cek `high_risk_qris` |
+| `gopay_qris` | GoPay Merchant QRIS (dana ke akun GoPay). Cek `high_risk_qris` |
 | `ovo` | OVO Direct Payment |
 | `global_card` | Credit / Debit Card (PayPal) — wajib KYC, fee USD 2, maks Rp 5.000.000, hold H+5 |
 
 Jika metode belum aktif, API akan mengembalikan error. Gunakan `get-payment-methods` dan `get-account-status` untuk memeriksa syaratnya.
+
+### GoPay & Livin — Generate QRIS High Risk
+
+Toggle per akun di `/gopay-connect` / `/livin-connect`, atau lewat Merchant API:
+
+```json
+{ "provider": "gopay", "action": "set_high_risk", "enabled": true }
+```
+
+| Mode | Perilaku |
+| --- | --- |
+| **ON** | QR dinamis per invoice dari merchant. `unique_code` = 0. `use_qris_converter` diabaikan. Settle via ID transaksi (`gopay_transaction_id` / `gopay_qris_ref`, atau `livin_mandiri_tx_id` / `livin_transaction_id` / `livin_order_id`). |
+| **OFF** | QRIS statis + kode unik (Livin boleh 0–9 digit; 0 = nominal exact) + converter opsional. Settle via matching nominal. |
+
+Dana masuk akun merchant, **bukan** saldo withdrawable BAYAR GG. Field `high_risk_qris` ada di `get-payment-methods` dan `accounts-connect` (`status` / `info`).
 
 ### Credit / Debit Card (PayPal)
 

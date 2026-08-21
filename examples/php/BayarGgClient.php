@@ -131,6 +131,16 @@ final class BayarGgClient
         ]);
     }
 
+    /** ON/OFF Generate QRIS High Risk (provider: gopay|livin). */
+    public function merchantSetHighRisk(string $provider, $enabled): array
+    {
+        return $this->request('POST', '/accounts-connect.php', [], [
+            'provider' => $provider,
+            'action' => 'set_high_risk',
+            'enabled' => $enabled,
+        ]);
+    }
+
     /** Putuskan koneksi akun merchant. */
     public function merchantDisconnect(string $provider): array
     {

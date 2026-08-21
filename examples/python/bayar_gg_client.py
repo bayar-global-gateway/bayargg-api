@@ -97,6 +97,14 @@ class BayarGgClient:
             json={"provider": provider, "action": "set_qris", "qris_string": qris_string},
         )
 
+    def merchant_set_high_risk(self, provider: str, enabled: bool | str) -> dict[str, Any]:
+        """ON/OFF Generate QRIS High Risk (provider: gopay|livin)."""
+        return self._request(
+            "POST",
+            "/accounts-connect.php",
+            json={"provider": provider, "action": "set_high_risk", "enabled": enabled},
+        )
+
     def merchant_disconnect(self, provider: str) -> dict[str, Any]:
         """Putuskan koneksi akun merchant."""
         return self._request(

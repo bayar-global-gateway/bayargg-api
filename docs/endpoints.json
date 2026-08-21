@@ -132,7 +132,7 @@
     {
       "method": "POST",
       "path": "/accounts-connect.php",
-      "description": "Merchant API: connect / set_qris / disconnect OVO, BRI, GoPay, Livin (Premium 'Semua Fitur')",
+      "description": "Merchant API: connect / set_qris / set_high_risk / disconnect OVO, BRI, GoPay, Livin (Premium 'Semua Fitur')",
       "body": {
         "provider": "bri",
         "action": "connect",

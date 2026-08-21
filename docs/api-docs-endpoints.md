@@ -33,8 +33,8 @@ Payment method yang umum:
 - `qris`
 - `qris_bayar_gg`
 - `qris_user`
-- `qris_livin`
-- `gopay_qris`
+- `qris_livin` — Livin Merchant QRIS (dana ke Mandiri). High Risk ON = QR dinamis, tanpa kode unik, `use_qris_converter` diabaikan, settle via `livin_mandiri_tx_id` / `livin_transaction_id` / `livin_order_id`. OFF = QRIS statis + kode unik 0–9 + converter opsional.
+- `gopay_qris` — GoPay Merchant QRIS (dana ke akun GoPay). High Risk ON = QR dinamis, tanpa kode unik, `use_qris_converter` diabaikan, settle via `gopay_transaction_id` / `gopay_qris_ref`. OFF = QRIS statis + kode unik + converter opsional.
 - `ovo`
 - `global_card` — Credit / Debit Card (PayPal): wajib akun terverifikasi (KYC), fee tetap USD 2, maks. Rp 5.000.000/invoice, dana masuk saldo setelah H+5. Jangan kirim data kartu. `use_qris_converter` tidak berlaku.
 
@@ -76,6 +76,8 @@ Query:
 Menampilkan payment method yang bisa dipakai akun.
 
 Untuk `global_card` (Credit / Debit Card / PayPal) response mencakup `verification_required`, `settlement_hold_days`, `max_amount`, `fixed_fee_usd`, dan `currency`.
+
+Untuk `gopay_qris` dan `qris_livin` response mencakup `high_risk_qris` (true jika Generate QRIS High Risk ON).
 
 ### GET `/api/get-account-status.php`
 
@@ -198,7 +200,7 @@ Status koneksi semua provider (read-only).
 
 ### GET `/api/accounts-connect?provider={provider}&action={info|balance|history}`
 
-Baca data akun yang sudah terhubung (real-time ke provider). `history` menerima `limit` (1–100, default 20). `balance` hanya untuk `ovo/gopay/livin`.
+Baca data akun yang sudah terhubung (real-time ke provider). `history` menerima `limit` (1–100, default 20). `balance` hanya untuk `ovo/gopay/livin`. `status` dan `info` menyertakan `high_risk_qris` untuk GoPay & Livin.
 
 ### POST `/api/accounts-connect` — connect
 
@@ -210,6 +212,19 @@ Baca data akun yang sudah terhubung (real-time ke provider). `history` menerima 
 ### POST `/api/accounts-connect` — set_qris (bri | livin)
 
 `{"provider":"bri","action":"set_qris","qris_string":"00020101..."}` — kirim `qris_string` kosong untuk menghapus override.
+
+### POST `/api/accounts-connect` — set_high_risk (gopay | livin)
+
+Nyalakan/matikan Generate QRIS High Risk (sama seperti toggle di `/gopay-connect` / `/livin-connect`).
+
+```json
+{ "provider": "gopay", "action": "set_high_risk", "enabled": true }
+```
+
+`enabled` menerima `true`/`false`, `1`/`0`, `on`/`off`. Alias: `high_risk`, `high_risk_qris`. Respons: `{ "success": true, "provider": "gopay", "high_risk_qris": true }`.
+
+- **ON** — tiap invoice charge QR dinamis. Tanpa kode unik, tanpa converter. Lunas via transaction ID.
+- **OFF** — QRIS statis + kode unik (Livin 0–9 digit) + converter opsional.
 
 ### POST `/api/accounts-connect` — disconnect
 

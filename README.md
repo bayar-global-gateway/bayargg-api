@@ -167,12 +167,14 @@ Alternatif query: `?apiKey=YOUR_API_KEY_HERE`.
 | `qris` | QRIS Admin (default, maks Rp 5.000.000) |
 | `qris_bayar_gg` | QRIS BAYAR GG (dinamis per-merchant, mID sendiri, webhook otomatis) |
 | `qris_user` | BRI Merchant QRIS (dana langsung ke rekening BRI) |
-| `qris_livin` | Livin' Merchant QRIS (settlement Bank Mandiri) |
-| `gopay_qris` | GoPay Merchant QRIS |
+| `qris_livin` | Livin' Merchant QRIS (dana ke Mandiri). High Risk ON = QR dinamis, tanpa kode unik, tanpa converter, settle via transaction ID. OFF = QRIS statis + kode unik 0–9 (0 = exact) + converter opsional |
+| `gopay_qris` | GoPay Merchant QRIS (dana ke akun GoPay). High Risk ON = QR dinamis, tanpa kode unik, tanpa converter, settle via `transaction_id`. OFF = QRIS statis + kode unik + converter opsional |
 | `ovo` | OVO Direct Payment |
 | `global_card` | Credit / Debit Card (PayPal) — wajib KYC, fee USD 2, maks Rp 5.000.000, dana masuk saldo setelah H+5 |
 
 > Ketersediaan metode bergantung pada fitur/langganan/koneksi merchant akun Anda. Cek `get-payment-methods.php` & `get-account-status.php`.
+>
+> **GoPay / Livin — Generate QRIS High Risk:** status tampil di `get-payment-methods` sebagai `high_risk_qris`. Toggle lewat dashboard (`/gopay-connect`, `/livin-connect`) atau `POST /accounts-connect.php` action `set_high_risk` (`provider=gopay|livin`, `enabled` true/false). ON: `use_qris_converter` diabaikan, `unique_code` = 0, lunas via ID transaksi (bukan matching nominal). OFF: QRIS statis + kode unik + converter opsional. Dana **tidak** masuk saldo BAYAR GG.
 >
 > **Credit / Debit Card (PayPal):** akun harus terverifikasi (`is_verified = 1`). Tidak perlu Premium. Field `use_qris_converter` tidak berlaku. Response `get-payment-methods` menyertakan `verification_required`, `settlement_hold_days`, `max_amount`, `fixed_fee_usd`, `currency`. **Jangan** mengirim nomor kartu, CVV, atau data kartu ke API — pembeli mengisi kartu di checkout hosted PayPal.
 
@@ -283,12 +285,16 @@ Livin  { "provider":"livin","action":"connect","phone":"","password":"" }  ->  {
 OVO    otp_send -> otp_verify(otp) -> pin(pin)                 (bawa connect_token tiap langkah)
 GoPay  otp_start -> otp_initiate(method) -> otp_verify(otp) -> select_account(account_id)
 
-# QRIS statis (bri|livin) & putus
+# QRIS statis (bri|livin), High Risk (gopay|livin), & putus
 POST /accounts-connect.php  { "provider":"bri","action":"set_qris","qris_string":"00020101..." }
+POST /accounts-connect.php  { "provider":"gopay","action":"set_high_risk","enabled":true }
+POST /accounts-connect.php  { "provider":"livin","action":"set_high_risk","enabled":false }
 POST /accounts-connect.php  { "provider":"ovo","action":"disconnect" }
 ```
 
-Contoh client: `merchantStatus()`, `merchantInfo()`, `merchantBalance()`, `merchantHistory()`, `merchantConnect()`, `merchantSetQris()`, `merchantDisconnect()` (PHP/Node) · `merchant_status()`, `merchant_connect()`, dst. (Python). CLI: `merchant-status`, `merchant-info`, `merchant-connect`, dst.
+`GET action=status` / `GET action=info` menyertakan `high_risk_qris` untuk GoPay & Livin.
+
+Contoh client: `merchantStatus()`, `merchantInfo()`, `merchantBalance()`, `merchantHistory()`, `merchantConnect()`, `merchantSetQris()`, `merchantSetHighRisk()`, `merchantDisconnect()` (PHP/Node) · `merchant_status()`, `merchant_set_high_risk()`, dst. (Python). CLI: `merchant-status`, `merchant-set-high-risk`, `merchant-connect`, dst.
 
 Daftar endpoint lengkap: [`docs/api-docs-endpoints.md`](docs/api-docs-endpoints.md) · versi machine-readable: [`docs/endpoints.json`](docs/endpoints.json).
 
@@ -336,8 +342,8 @@ Referensi lengkap (payload, header, verifikasi, retry): [`docs/webhooks.md`](doc
 | --- | --- |
 | QRIS BAYAR GG | QRIS dinamis per-merchant dengan mID sendiri, webhook otomatis, settlement provider |
 | BRI Merchant QRIS | QRIS BRI merchant sendiri, dana langsung ke rekening BRI |
-| GoPay Merchant QRIS | Hubungkan akun GoPay Merchant via OTP |
-| Livin' Merchant QRIS | Hubungkan akun Livin' Merchant (Bank Mandiri), settlement ke rekening Mandiri |
+| GoPay Merchant QRIS | Hubungkan akun GoPay Merchant via OTP. Generate QRIS High Risk: QR dinamis per invoice, settle via transaction ID |
+| Livin' Merchant QRIS | Hubungkan akun Livin' Merchant (Bank Mandiri). Generate QRIS High Risk: QR dinamis, settle via transaction ID. OFF: kode unik 0–9 digit |
 | OVO Direct Payment | Auto-matching mutasi pembayaran OVO |
 | QRIS Converter | Convert QRIS statis menjadi dinamis bernominal |
 | Webhook Callback | Notifikasi otomatis ke backend Anda |

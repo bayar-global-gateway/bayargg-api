@@ -116,6 +116,10 @@ def build_parser() -> argparse.ArgumentParser:
     m_qris.add_argument("--provider", required=True)
     m_qris.add_argument("--qris-string", default="")
 
+    m_hr = sub.add_parser("merchant-set-high-risk", help="ON/OFF Generate QRIS High Risk (gopay|livin)")
+    m_hr.add_argument("--provider", required=True)
+    m_hr.add_argument("--enabled", required=True, help="true/false, 1/0, on/off")
+
     m_connect = sub.add_parser("merchant-connect", help="Merchant connect step (any provider flow)")
     m_connect.add_argument("--provider", required=True)
     m_connect.add_argument("--action", required=True)
@@ -192,6 +196,8 @@ def run_command(client: BayarGgClient, args: argparse.Namespace) -> dict:
         return client.merchant_history(args.provider, args.limit)
     if args.command == "merchant-set-qris":
         return client.merchant_set_qris(args.provider, args.qris_string)
+    if args.command == "merchant-set-high-risk":
+        return client.merchant_set_high_risk(args.provider, args.enabled)
     if args.command == "merchant-disconnect":
         return client.merchant_disconnect(args.provider)
     if args.command == "merchant-connect":

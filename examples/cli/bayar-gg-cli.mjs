@@ -121,6 +121,15 @@ async function run(cmd, options) {
       requireOption(options.provider, 'provider');
       return client.merchantSetQris(options.provider, options.qris_string || options.qrisString || '');
 
+    case 'merchant-set-high-risk': {
+      requireOption(options.provider, 'provider');
+      const enabled = options.enabled ?? options.high_risk ?? options.highRisk;
+      if (enabled === undefined || enabled === null || enabled === '') {
+        throw new Error('Missing required option --enabled=true|false');
+      }
+      return client.merchantSetHighRisk(options.provider, enabled);
+    }
+
     case 'merchant-disconnect':
       requireOption(options.provider, 'provider');
       return client.merchantDisconnect(options.provider);
@@ -224,6 +233,7 @@ Merchant API (paket Premium "Semua Fitur"):
   merchant-balance --provider=...       Merchant balance (ovo/gopay/livin)
   merchant-history --provider=... --limit=20   Transaction history
   merchant-set-qris --provider=bri|livin --qris-string=...   Set/clear static QRIS
+  merchant-set-high-risk --provider=gopay|livin --enabled=true|false
   merchant-disconnect --provider=...    Disconnect account
   merchant-connect --provider=... --action=...  Connect step (see API Docs)
       OVO:  merchant-connect --provider=ovo --action=otp_send --phone=08...

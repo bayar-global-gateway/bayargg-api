@@ -91,6 +91,14 @@ export class BayarGgClient {
     });
   }
 
+  merchantSetHighRisk(provider, enabled) {
+    return this.request('POST', '/accounts-connect.php', {}, {
+      provider,
+      action: 'set_high_risk',
+      enabled,
+    });
+  }
+
   merchantDisconnect(provider) {
     return this.request('POST', '/accounts-connect.php', {}, { provider, action: 'disconnect' });
   }
